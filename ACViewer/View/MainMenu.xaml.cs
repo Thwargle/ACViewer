@@ -1,5 +1,6 @@
 ﻿using System.ComponentModel;
 using System.Diagnostics;
+using System;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -31,6 +32,8 @@ namespace ACViewer.View
         public static GameView GameView => GameView.Instance;
 
         public static Options Options { get; set; }
+
+        private AC2.Wpf.Ac2Window ac2Window;
 
         public static bool ShowHUD { get; set; }
 
@@ -70,9 +73,50 @@ namespace ACViewer.View
             LoadDATs(filename);
         }
 
+        private void OpenAc2_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new OpenFileDialog
+            {
+                Filter = "DAT files (*.dat)|*.dat|All files (*.*)|*.*",
+                Title = "Open Asheron's Call 2 archives",
+                Multiselect = true
+            };
+            if (dialog.ShowDialog() == true) OpenAc2(dialog.FileNames);
+        }
+
+        private async void OpenAc2(string[] paths)
+        {
+            if (ac2Window == null)
+            {
+                ac2Window = new AC2.Wpf.Ac2Window(paths) { Owner = MainWindow };
+                ac2Window.Closed += (sender, args) => ac2Window = null;
+                ac2Window.Show();
+            }
+            else
+            {
+                ac2Window.Activate();
+                await ac2Window.OpenPaths(paths);
+            }
+        }
+
         public void LoadDATs(string filename)
         {
             if (!File.Exists(filename) && !Directory.Exists(filename)) return;
+
+            try
+            {
+                var candidates = Directory.Exists(filename) ? Directory.EnumerateFiles(filename, "*.dat") : new[] { filename };
+                if (candidates.Any(AC2.DatArchive.HasAc2Header))
+                {
+                    OpenAc2(new[] { filename });
+                    return;
+                }
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                MainWindow.Status.WriteLine(ex.Message);
+                return;
+            }
             
             MainWindow.Status.WriteLine("Reading " + filename);
 
@@ -90,6 +134,7 @@ namespace ACViewer.View
 
                 MainWindow.Status.WriteLine($"CellFiles={cellFiles}, PortalFiles={portalFiles}");*/
                 MainWindow.Status.WriteLine(runWorkerCompletedEventArgs.Error?.Message ?? "Dat files loaded");
+                if (runWorkerCompletedEventArgs.Error != null) return;
                     
 
                 if (DatManager.CellDat == null || DatManager.PortalDat == null) return;

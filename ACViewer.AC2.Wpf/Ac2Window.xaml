@@ -1,0 +1,106 @@
+<Window x:Class="ACViewer.AC2.Wpf.Ac2Window"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="ACViewer — Asheron's Call 2" Width="1180" Height="800" MinWidth="850" MinHeight="550"
+        Background="#151C26" Foreground="#ECF0F6">
+    <Window.Resources>
+        <Style TargetType="Button">
+            <Setter Property="Padding" Value="12,7"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+        </Style>
+    </Window.Resources>
+    <DockPanel Margin="18">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="ASHERON'S CALL 2" FontSize="13" Foreground="#84B8DC"/>
+            <TextBlock Text="DAT model browser" FontSize="27" FontWeight="SemiBold" Margin="0,4,0,14"/>
+            <WrapPanel x:Name="OpenControls" Margin="0,0,0,12">
+                <Button Content="Open DAT files…" Click="OpenFiles_Click"/>
+                <Button Content="Open folder…" Click="OpenFolder_Click"/>
+                <Button Content="Close archive" Click="CloseArchive_Click"/>
+                <TextBlock Text="Choose any AC2 DAT set. Files are opened read-only." VerticalAlignment="Center" Foreground="#AAB9C9"/>
+            </WrapPanel>
+            <ComboBox x:Name="Archives" SelectionChanged="Archive_Changed" Margin="0,0,0,12" Padding="5"/>
+        </StackPanel>
+        <TextBox x:Name="Status" DockPanel.Dock="Bottom" Margin="0,12,0,0" Padding="8" Height="78"
+                 IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                 Background="#202B3A" Foreground="#ECF0F6" BorderThickness="0"
+                 Text="Open portal.dat to browse models, or another AC2 archive to inspect its records."/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="310" MinWidth="220"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Text="RECORDS" Foreground="#AAB9C9" Margin="0,0,0,8"/>
+                    <TextBox x:Name="Search" Padding="7" TextChanged="Filter_Changed" ToolTip="Filter by hexadecimal record ID"/>
+                    <ComboBox x:Name="RecordFilter" SelectedIndex="0" SelectionChanged="Filter_Changed" Margin="0,8,0,8" Padding="5">
+                        <ComboBoxItem Content="Models (meshes and setups)"/>
+                        <ComboBoxItem Content="Meshes"/>
+                        <ComboBoxItem Content="Setups"/>
+                        <ComboBoxItem Content="Textures and surfaces"/>
+                        <ComboBoxItem Content="All records"/>
+                    </ComboBox>
+                    <TextBlock x:Name="RecordCount" Foreground="#AAB9C9" Margin="0,0,0,8"/>
+                </StackPanel>
+                <ListBox x:Name="Records" SelectionChanged="Record_Changed" FontFamily="Consolas" FontSize="12"
+                         Background="#202B3A" Foreground="#ECF0F6" BorderThickness="0"
+                         ScrollViewer.CanContentScroll="True" VirtualizingStackPanel.IsVirtualizing="True"
+                         VirtualizingStackPanel.VirtualizationMode="Recycling"/>
+            </DockPanel>
+            <GridSplitter Grid.Column="1" Width="4" HorizontalAlignment="Center" Background="#354254"/>
+            <DockPanel Grid.Column="2">
+                <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <Button Content="Fit model" Click="Fit_Click"/>
+                    <Button x:Name="ExportModel" Content="Export OBJ…" Click="ExportModel_Click" IsEnabled="False"/>
+                    <Button x:Name="ExportRecord" Content="Export raw…" Click="ExportRecord_Click" IsEnabled="False"/>
+                    <CheckBox x:Name="ShowTextures" Content="Textured" IsChecked="True" Foreground="#ECF0F6" VerticalAlignment="Center" Margin="4,0,12,0"
+                              Checked="Shading_Changed" Unchecked="Shading_Changed"/>
+                    <CheckBox x:Name="UseHighres" Content="Use highres.dat" IsChecked="True" Foreground="#ECF0F6" VerticalAlignment="Center"
+                              ToolTip="Use the matching highres.dat beside the selected archive, when available."
+                              Checked="Highres_Changed" Unchecked="Highres_Changed"/>
+                </WrapPanel>
+                <TextBlock DockPanel.Dock="Bottom" Margin="0,10,0,0" Foreground="#AAB9C9"
+                           Text="Drag to orbit · Right-drag to pan · Scroll to zoom · Static preview"/>
+                <TabControl x:Name="PreviewTabs" Background="Transparent" BorderThickness="0" Foreground="#202B3A">
+                    <TabItem Header="Model">
+                <Grid x:Name="Preview" Background="#0E141D" ClipToBounds="True"
+                      MouseDown="Preview_MouseDown" MouseMove="Preview_MouseMove" MouseUp="Preview_MouseUp"
+                      MouseWheel="Preview_MouseWheel">
+                    <Viewport3D x:Name="Viewport" IsHitTestVisible="False">
+                        <Viewport3D.Camera>
+                            <PerspectiveCamera x:Name="Camera" FieldOfView="45" UpDirection="0,0,1"/>
+                        </Viewport3D.Camera>
+                        <ModelVisual3D>
+                            <ModelVisual3D.Content>
+                                <Model3DGroup>
+                                    <AmbientLight Color="#666666"/>
+                                    <DirectionalLight Color="#FFFFFF" Direction="-1,-2,-3"/>
+                                    <DirectionalLight Color="#8CAFD4" Direction="1,1,1"/>
+                                </Model3DGroup>
+                            </ModelVisual3D.Content>
+                        </ModelVisual3D>
+                        <ModelVisual3D x:Name="ModelVisual"/>
+                    </Viewport3D>
+                    <TextBlock x:Name="EmptyPreview" Text="Select a mesh or setup to preview" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#8A9BAF"/>
+                </Grid>
+                    </TabItem>
+                    <TabItem x:Name="TexturesTab" Header="Textures (0)">
+                        <DockPanel Background="#0E141D" Margin="0,4,0,0">
+                            <DockPanel DockPanel.Dock="Top" Margin="10">
+                                <Button x:Name="SaveTexture" DockPanel.Dock="Right" Content="Save PNG…" Click="SaveTexture_Click" IsEnabled="False"/>
+                                <ComboBox x:Name="TextureSelector" SelectionChanged="Texture_Changed" Padding="6"/>
+                            </DockPanel>
+                            <TextBlock x:Name="TextureInfo" DockPanel.Dock="Bottom" Foreground="#AAB9C9" TextWrapping="Wrap" Margin="10"
+                                       Text="Select a model to see its referenced textures, or browse a texture record directly."/>
+                            <Border Background="#303844" Margin="10,0,10,0">
+                                <Image x:Name="TextureImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                            </Border>
+                        </DockPanel>
+                    </TabItem>
+                </TabControl>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</Window>

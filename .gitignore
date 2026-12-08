@@ -1,4 +1,23 @@
+# IDE state and build output
 .vs/
-bin/
-obj/
+[Bb]in/
+[Oo]bj/
 *.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+/artifacts/
+
+# Local game archives and viewer exports (never distribute client assets)
+*.[dD][aA][tT]
+*.raw
+*.obj
+*.mtl
+*_textures/
+/exports/
+.acviewer-*.tmp
+
+# OS metadata
+.DS_Store
+Thumbs.db

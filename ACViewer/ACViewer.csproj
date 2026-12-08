@@ -54,6 +54,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ACViewer.AC2.Wpf\ACViewer.AC2.Wpf.csproj" />
     <ProjectReference Include="..\ACE\Source\ACE.Common\ACE.Common.csproj" />
     <ProjectReference Include="..\ACE\Source\ACE.Database\ACE.Database.csproj" />
     <ProjectReference Include="..\ACE\Source\ACE.DatLoader\ACE.DatLoader.csproj" />
